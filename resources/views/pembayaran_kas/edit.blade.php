@@ -17,6 +17,21 @@
 <body>
     <h1>Edit Pembayaran Kas</h1>
 
+    <div class="form-group">
+        <label>Filter Semester Mahasiswa:</label>
+        <form action="{{ route('pembayaran_kas.edit', $pembayaranKas->id) }}" method="GET" style="display:flex; align-items:center; gap:10px; margin-bottom:10px;">
+            <select name="semester" onchange="this.form.submit()" style="padding:8px; width:200px; border-radius:5px; border:1px solid #6c757d; background:#1f2937; color:#fff;">
+                <option value="">Semua Semester</option>
+                @foreach($semesters as $sem)
+                    <option value="{{ $sem }}" {{ $semester == $sem ? 'selected' : '' }}>Semester {{ $sem }}</option>
+                @endforeach
+            </select>
+            @if($semester)
+                <a href="{{ route('pembayaran_kas.edit', $pembayaranKas->id) }}" style="padding:8px 12px; background:#6c757d; color:#fff; border-radius:5px; text-decoration:none;">Reset</a>
+            @endif
+        </form>
+    </div>
+
     <form action="{{ route('pembayaran_kas.update', $pembayaranKas->id) }}" method="POST">
         @csrf
         @method('PUT')

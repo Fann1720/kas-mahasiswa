@@ -25,20 +25,21 @@
 
     <!-- Filter Bulan & Tahun -->
     @php
-        $bulan = request()->query('bulan');
-        $tahun = request()->query('tahun', date('Y'));
+        $bulan = $bulan ?? request()->query('bulan');
+        $tahun = $tahun ?? request()->query('tahun', date('Y'));
+        $semester = $semester ?? request()->query('semester');
         $monthNames = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
     @endphp
-    <div class="bg-gray-800 p-6 rounded-xl mb-6">
-        <h3 class="text-lg font-semibold mb-4 text-gray-300 flex items-center gap-2">
-            <span>📅</span> Filter Bulan & Tahun
-        </h3>
-        <div class="grid gap-4 md:grid-cols-2 items-end">
-            <div class="space-y-2">
+    <div class="bg-gray-800 p-6 rounded-xl mb-6 space-y-6">
+        <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-6">
+            <div class="space-y-2 w-full md:w-1/3">
                 <label class="block text-gray-300 font-medium">Tahun</label>
                 <form id="tahunForm" action="{{ route('pembayaran_kas.index') }}" method="GET">
                     @if($bulan)
                         <input type="hidden" name="bulan" value="{{ $bulan }}">
+                    @endif
+                    @if($semester)
+                        <input type="hidden" name="semester" value="{{ $semester }}">
                     @endif
                     <select name="tahun" onchange="document.getElementById('tahunForm').submit()" class="w-full p-3 rounded-lg bg-gray-700 border border-gray-600 text-white focus:ring-2 focus:ring-green-500 focus:border-green-500">
                         @for($year = date('Y') - 2; $year <= date('Y') + 1; $year++)
@@ -47,17 +48,32 @@
                     </select>
                 </form>
             </div>
+            <div class="space-y-2 w-full md:w-2/3">
+                <label class="block text-gray-300 font-medium">Semester</label>
+                <div class="flex flex-wrap gap-2">
+                    <a href="{{ route('pembayaran_kas.index', array_filter(['tahun' => $tahun, 'bulan' => $bulan, 'semester' => null])) }}" class="{{ !$semester ? 'bg-green-500 text-white border-green-500' : 'bg-gray-700 text-gray-300 border-gray-600 hover:bg-gray-600' }} px-4 py-2 rounded-lg font-medium border transition-all">Semua</a>
+                    @for($s = 1; $s <= 7; $s++)
+                        <a href="{{ route('pembayaran_kas.index', array_filter(['tahun' => $tahun, 'bulan' => $bulan, 'semester' => $s])) }}" class="{{ $semester == $s ? 'bg-green-500 text-white border-green-500' : 'bg-gray-700 text-gray-300 border-gray-600 hover:bg-gray-600' }} px-4 py-2 rounded-lg font-medium border transition-all">{{ $s }}</a>
+                    @endfor
+                </div>
+            </div>
         </div>
-        <div class="mt-4 flex flex-wrap gap-3">
-            <a href="{{ route('pembayaran_kas.index', ['tahun' => $tahun]) }}" class="{{ !$bulan ? 'bg-green-500 text-white border-green-500' : 'bg-gray-700 text-gray-300 border-gray-600 hover:bg-gray-600' }} px-4 py-2 rounded-lg font-medium border transition-all">
-                Semua Bulan
-            </a>
-            @for($i = 1; $i <= 12; $i++)
-                <a href="{{ route('pembayaran_kas.index', ['bulan' => $i, 'tahun' => $tahun]) }}" class="{{ $bulan == $i ? 'bg-green-500 text-white border-green-500' : 'bg-gray-700 text-gray-300 border-gray-600 hover:bg-gray-600' }} px-4 py-2 rounded-lg font-medium border transition-all">
-                    {{ $monthNames[$i - 1] }}
-                </a>
-            @endfor
+
+        <div class="space-y-3">
+            <label class="block text-gray-300 font-medium">Bulan</label>
+            <div class="flex flex-wrap gap-3 items-center">
+                <a href="{{ route('pembayaran_kas.index', array_filter(['tahun' => $tahun, 'semester' => $semester])) }}" class="{{ !$bulan ? 'bg-green-500 text-white border-green-500' : 'bg-gray-700 text-gray-300 border-gray-600 hover:bg-gray-600' }} px-4 py-2 rounded-lg font-medium border transition-all">Semua Bulan</a>
+                <div class="flex flex-wrap gap-3">
+                    @for($i = 1; $i <= 12; $i++)
+                        <a href="{{ route('pembayaran_kas.index', array_filter(['bulan' => $i, 'tahun' => $tahun, 'semester' => $semester])) }}" class="{{ $bulan == $i ? 'bg-green-500 text-white border-green-500' : 'bg-gray-700 text-gray-300 border-gray-600 hover:bg-gray-600' }} px-4 py-2 rounded-lg font-medium border transition-all">{{ $monthNames[$i - 1] }}</a>
+                    @endfor
+                </div>
+            </div>
         </div>
+
+        @if($semester)
+            <p class="text-sm text-green-300">Menampilkan pembayaran untuk Semester {{ $semester }}.</p>
+        @endif
     </div>
 
     <div class="bg-gray-800 p-6 rounded-xl overflow-x-auto">

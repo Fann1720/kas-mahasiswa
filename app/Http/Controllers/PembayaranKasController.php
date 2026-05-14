@@ -15,30 +15,51 @@ class PembayaranKasController extends Controller
     {
         $bulan = $request->query('bulan');
         $tahun = $request->query('tahun', date('Y'));
+        $semester = $request->query('semester');
         $monthNames = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
-        
-        // Cast bulan to integer to ensure proper filtering
+
+        // Cast bulan and semester to integer to ensure proper filtering
         if ($bulan) {
             $bulan = (int) $bulan;
         }
-        
+        if ($semester) {
+            $semester = (int) $semester;
+        }
+
         $pembayaranKas = PembayaranKas::with('mahasiswa')
             ->when($bulan, function($query) use ($bulan) {
                 return $query->where('bulan', $bulan);
             })
+            ->when($semester, function($query) use ($semester) {
+                return $query->whereHas('mahasiswa', function($sub) use ($semester) {
+                    $sub->where('semester', $semester);
+                });
+            })
             ->where('tahun', $tahun)
             ->get();
-        
-        return view('pembayaran_kas.index', compact('pembayaranKas', 'bulan', 'tahun', 'monthNames'));
+
+        return view('pembayaran_kas.index', compact('pembayaranKas', 'bulan', 'tahun', 'semester', 'monthNames'));
     }
 
     /**
      * Show the form for creating a new resource.
      */
-    public function create()
+    public function create(Request $request)
     {
-        $mahasiswas = Mahasiswa::all();
-        return view('pembayaran_kas.create', compact('mahasiswas'));
+        $semester = $request->query('semester');
+        $semesters = Mahasiswa::select('semester')
+            ->distinct()
+            ->whereNotNull('semester')
+            ->orderBy('semester')
+            ->pluck('semester');
+
+        $mahasiswas = Mahasiswa::when($semester, function($query) use ($semester) {
+                return $query->where('semester', $semester);
+            })
+            ->orderBy('nama')
+            ->get();
+
+        return view('pembayaran_kas.create', compact('mahasiswas', 'semester', 'semesters'));
     }
 
     /**
@@ -74,10 +95,25 @@ class PembayaranKasController extends Controller
     /**
      * Show the form for editing the specified resource.
      */
-    public function edit(PembayaranKas $pembayaranKas)
+    public function edit(Request $request, PembayaranKas $pembayaranKas)
     {
-        $mahasiswas = Mahasiswa::all();
-        return view('pembayaran_kas.edit', compact('pembayaranKas', 'mahasiswas'));
+        $semester = $request->query('semester');
+        $semesters = Mahasiswa::select('semester')
+            ->distinct()
+            ->whereNotNull('semester')
+            ->orderBy('semester')
+            ->pluck('semester');
+
+        $mahasiswas = Mahasiswa::when($semester, function($query) use ($semester, $pembayaranKas) {
+                    return $query->where(function($sub) use ($semester, $pembayaranKas) {
+                        $sub->where('semester', $semester)
+                            ->orWhere('id', $pembayaranKas->mahasiswa_id);
+                    });
+                })
+                ->orderBy('nama')
+                ->get();
+
+        return view('pembayaran_kas.edit', compact('pembayaranKas', 'mahasiswas', 'semester', 'semesters'));
     }
 
     /**

@@ -39,6 +39,15 @@
                 <input type="text" name="semester" value="{{ old('semester') }}" placeholder="Contoh: 4, 6, dll" class="w-full md:w-1/2 p-3 rounded-lg bg-gray-700 border border-gray-600 text-white focus:ring-2 focus:ring-green-500 focus:border-green-500">
             </div>
             <div class="mb-6">
+                <label class="block text-gray-300 mb-2 font-semibold">Kelas:</label>
+                <select name="kelas_id" class="w-full md:w-1/2 p-3 rounded-lg bg-gray-700 border border-gray-600 text-white focus:ring-2 focus:ring-green-500 focus:border-green-500">
+                    <option value="">-- Pilih kelas --</option>
+                    @foreach($kelas as $kelasItem)
+                        <option value="{{ $kelasItem->id }}" {{ old('kelas_id') == $kelasItem->id ? 'selected' : '' }}>{{ $kelasItem->nama_kelas }} (Semester {{ $kelasItem->semester }})</option>
+                    @endforeach
+                </select>
+            </div>
+            <div class="mb-6">
                 <label class="block text-gray-300 mb-2 font-semibold">No. HP:</label>
                 <input type="text" name="no_hp" value="{{ old('no_hp') }}" class="w-full md:w-1/2 p-3 rounded-lg bg-gray-700 border border-gray-600 text-white focus:ring-2 focus:ring-green-500 focus:border-green-500">
             </div>

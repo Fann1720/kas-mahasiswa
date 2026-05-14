@@ -38,6 +38,25 @@
                 </a>
             @endfor
         </div>
+
+        @if($semester == 4)
+            <div class="mt-4">
+                <p class="text-sm text-gray-400 mb-3">Semester 4 dibagi menjadi beberapa kelas. Silakan pilih kelas untuk menampilkan data yang sesuai.</p>
+                <div class="flex flex-wrap gap-3">
+                    @foreach($kelasOptions as $kelas)
+                        <a href="{{ route('mahasiswa.index', ['semester' => 4, 'kelas' => $kelas->id]) }}" class="{{ $kelasId == $kelas->id ? 'bg-green-500 text-white border-green-500' : 'bg-gray-700 text-gray-300 border-gray-600 hover:bg-gray-600' }} px-4 py-2 rounded-lg font-medium border transition-all">
+                            {{ $kelas->nama_kelas }}
+                        </a>
+                    @endforeach
+                </div>
+                @php
+                    $selectedKelas = $kelasOptions->firstWhere('id', $kelasId);
+                @endphp
+                @if($selectedKelas)
+                    <p class="text-sm text-green-300 mt-3">Menampilkan kelas: {{ $selectedKelas->nama_kelas }}</p>
+                @endif
+            </div>
+        @endif
     </div>
 
     <div class="bg-gray-800 p-6 rounded-xl overflow-x-auto">
@@ -47,6 +66,7 @@
                     <th class="text-left py-3 px-4 text-gray-300">NIM</th>
                     <th class="text-left py-3 px-4 text-gray-300">Nama</th>
                     <th class="text-left py-3 px-4 text-gray-300">Semester</th>
+                    <th class="text-left py-3 px-4 text-gray-300">Kelas</th>
                     <th class="text-left py-3 px-4 text-gray-300">No. HP</th>
                     <th class="text-left py-3 px-4 text-gray-300">Aktif</th>
                     <th class="text-left py-3 px-4 text-gray-300">Aksi</th>
@@ -58,6 +78,7 @@
                     <td class="py-3 px-4">{{ $mahasiswa->nim }}</td>
                     <td class="py-3 px-4">{{ $mahasiswa->nama }}</td>
                     <td class="py-3 px-4">{{ $mahasiswa->semester ?? '-' }}</td>
+                    <td class="py-3 px-4">{{ $mahasiswa->kelas->nama_kelas ?? '-' }}</td>
                     <td class="py-3 px-4">{{ $mahasiswa->no_hp }}</td>
                     <td class="py-3 px-4">
                         <span class="{{ $mahasiswa->aktif ? 'bg-green-900 text-green-300' : 'bg-red-900 text-red-300' }} px-3 py-1 rounded-full text-sm">

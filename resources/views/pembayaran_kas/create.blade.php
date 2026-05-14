@@ -6,6 +6,32 @@
     <div class="max-w-2xl mx-auto">
         <h1 class="text-2xl font-bold mb-6">Tambah Pembayaran Kas</h1>
 
+        <div class="bg-gray-800 p-6 rounded-xl mb-6">
+            <h2 class="text-lg font-semibold mb-4 text-gray-300">Filter Mahasiswa</h2>
+            <form action="{{ route('pembayaran_kas.create') }}" method="GET" class="grid gap-4 md:grid-cols-3 items-end">
+                <div class="space-y-2">
+                    <label class="block text-gray-300 font-medium">Semester</label>
+                    <select name="semester" onchange="this.form.submit()" class="w-full p-3 rounded-lg bg-gray-700 border border-gray-600 text-white">
+                        <option value="">Semua Semester</option>
+                        @foreach($semesters as $sem)
+                            <option value="{{ $sem }}" {{ $semester == $sem ? 'selected' : '' }}>Semester {{ $sem }}</option>
+                        @endforeach
+                    </select>
+                </div>
+
+                <div class="md:col-span-2">
+                    @if($semester)
+                        <p class="text-sm text-gray-400">Menampilkan mahasiswa Semester {{ $semester }}. Jika ingin kembali ke semua mahasiswa, klik Reset.</p>
+                    @endif
+                </div>
+            </form>
+            @if($semester)
+                <div class="mt-4">
+                    <a href="{{ route('pembayaran_kas.create') }}" class="inline-flex items-center px-4 py-2 rounded-lg bg-gray-700 border border-gray-600 text-white hover:bg-gray-600">Reset Semester</a>
+                </div>
+            @endif
+        </div>
+
         <form action="{{ route('pembayaran_kas.store') }}" method="POST" class="bg-gray-800 p-6 rounded-xl">
             @csrf
             <div class="mb-4">

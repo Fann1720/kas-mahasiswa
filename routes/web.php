@@ -41,47 +41,11 @@ Route::post('/admin/logout', function (Illuminate\Http\Request $request) {
 Route::get('/pembayaran_kas', [\App\Http\Controllers\PembayaranKasController::class, 'index'])->name('pembayaran_kas.index');
 
 Route::middleware('is.admin')->group(function () {
-    Route::get('/pembayaran_kas/create', function () {
-        $mahasiswas = \App\Models\Mahasiswa::all();
-        return view('pembayaran_kas.create', compact('mahasiswas'));
-    })->name('pembayaran_kas.create');
-
-    Route::post('/pembayaran_kas', function (Illuminate\Http\Request $request) {
-        $request->validate([
-            'mahasiswa_id' => 'required|exists:mahasiswa,id',
-            'bulan' => 'required|integer|between:1,12',
-            'tahun' => 'required|integer|min:2000',
-            'nominal' => 'required|integer|min:0',
-            'status' => 'required|in:lunas,belum',
-        ]);
-        \App\Models\PembayaranKas::create($request->all());
-        return redirect()->route('pembayaran_kas.index')->with('success', 'Berhasil!');
-    })->name('pembayaran_kas.store');
-
-    Route::get('/pembayaran_kas/{pembayaranKas}/edit', function ($pembayaranKas) {
-        $pembayaranKas = \App\Models\PembayaranKas::findOrFail($pembayaranKas);
-        $mahasiswas = \App\Models\Mahasiswa::all();
-        return view('pembayaran_kas.edit', compact('pembayaranKas', 'mahasiswas'));
-    })->name('pembayaran_kas.edit');
-
-    Route::put('/pembayaran_kas/{pembayaranKas}', function (Illuminate\Http\Request $request, $pembayaranKas) {
-        $pembayaranKas = \App\Models\PembayaranKas::findOrFail($pembayaranKas);
-        $request->validate([
-            'mahasiswa_id' => 'required|exists:mahasiswa,id',
-            'bulan' => 'required|integer|between:1,12',
-            'tahun' => 'required|integer|min:2000',
-            'nominal' => 'required|integer|min:0',
-            'status' => 'required|in:lunas,belum',
-        ]);
-        $pembayaranKas->update($request->all());
-        return redirect()->route('pembayaran_kas.index')->with('success', 'Berhasil!');
-    })->name('pembayaran_kas.update');
-
-    Route::delete('/pembayaran_kas/{pembayaranKas}', function ($pembayaranKas) {
-        $pembayaranKas = \App\Models\PembayaranKas::findOrFail($pembayaranKas);
-        $pembayaranKas->delete();
-        return redirect()->route('pembayaran_kas.index')->with('success', 'Berhasil!');
-    })->name('pembayaran_kas.destroy');
+    Route::get('/pembayaran_kas/create', [\App\Http\Controllers\PembayaranKasController::class, 'create'])->name('pembayaran_kas.create');
+    Route::post('/pembayaran_kas', [\App\Http\Controllers\PembayaranKasController::class, 'store'])->name('pembayaran_kas.store');
+    Route::get('/pembayaran_kas/{pembayaranKas}/edit', [\App\Http\Controllers\PembayaranKasController::class, 'edit'])->name('pembayaran_kas.edit');
+    Route::put('/pembayaran_kas/{pembayaranKas}', [\App\Http\Controllers\PembayaranKasController::class, 'update'])->name('pembayaran_kas.update');
+    Route::delete('/pembayaran_kas/{pembayaranKas}', [\App\Http\Controllers\PembayaranKasController::class, 'destroy'])->name('pembayaran_kas.destroy');
 });
 
 Route::get('/pembayaran_kas/{pembayaranKas}', function ($pembayaranKas) {

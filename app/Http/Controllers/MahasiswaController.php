@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Kelas;
 use App\Models\Mahasiswa;
 use Illuminate\Http\Request;
 
@@ -13,10 +14,23 @@ class MahasiswaController extends Controller
     public function index(Request $request)
     {
         $semester = $request->query('semester');
-        $mahasiswas = Mahasiswa::when($semester, function($query) use ($semester) {
-            return $query->where('semester', $semester);
-        })->get();
-        return view('mahasiswa.index', compact('mahasiswas', 'semester'));
+        $kelasId = $request->query('kelas');
+
+        $kelasOptions = [];
+        if ($semester == 4) {
+            $kelasOptions = Kelas::where('semester', 4)->orderBy('nama_kelas')->get();
+        }
+
+        $mahasiswas = Mahasiswa::with('kelas')
+            ->when($semester, function($query) use ($semester) {
+                return $query->where('semester', $semester);
+            })
+            ->when($kelasId, function($query) use ($kelasId) {
+                return $query->where('kelas_id', $kelasId);
+            })
+            ->get();
+
+        return view('mahasiswa.index', compact('mahasiswas', 'semester', 'kelasId', 'kelasOptions'));
     }
 
     /**
@@ -24,7 +38,8 @@ class MahasiswaController extends Controller
      */
     public function create()
     {
-        return view('mahasiswa.create');
+        $kelas = Kelas::orderBy('semester')->orderBy('nama_kelas')->get();
+        return view('mahasiswa.create', compact('kelas'));
     }
 
     /**
@@ -35,11 +50,16 @@ class MahasiswaController extends Controller
         $request->validate([
             'nim' => 'required|unique:mahasiswa,nim|max:20',
             'nama' => 'required|max:100',
+            'semester' => 'nullable|integer|min:1|max:12',
+            'kelas_id' => 'nullable|exists:kelas,id',
             'no_hp' => 'nullable|max:20',
             'aktif' => 'boolean',
         ]);
 
-        Mahasiswa::create($request->all());
+        $data = $request->all();
+        $data['aktif'] = $request->has('aktif') ? 1 : 0;
+
+        Mahasiswa::create($data);
 
         return redirect()->route('mahasiswa.index')
                          ->with('success', 'Mahasiswa berhasil ditambahkan.');
@@ -58,7 +78,8 @@ class MahasiswaController extends Controller
      */
     public function edit(Mahasiswa $mahasiswa)
     {
-        return view('mahasiswa.edit', compact('mahasiswa'));
+        $kelas = Kelas::orderBy('semester')->orderBy('nama_kelas')->get();
+        return view('mahasiswa.edit', compact('mahasiswa', 'kelas'));
     }
 
     /**
@@ -69,6 +90,8 @@ class MahasiswaController extends Controller
         $request->validate([
             'nim' => 'required|max:20|unique:mahasiswa,nim,' . $mahasiswa->id,
             'nama' => 'required|max:100',
+            'semester' => 'nullable|integer|min:1|max:12',
+            'kelas_id' => 'nullable|exists:kelas,id',
             'no_hp' => 'nullable|max:20',
             'aktif' => 'boolean',
         ]);

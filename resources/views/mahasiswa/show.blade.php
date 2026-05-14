@@ -17,6 +17,7 @@
             <p class="text-lg"><span class="text-gray-400">NIM:</span> <span class="font-semibold">{{ $mahasiswa->nim }}</span></p>
             <p class="text-lg"><span class="text-gray-400">Nama:</span> <span class="font-semibold">{{ $mahasiswa->nama }}</span></p>
             <p class="text-lg"><span class="text-gray-400">Semester:</span> <span class="font-semibold">{{ $mahasiswa->semester ?? '-' }}</span></p>
+            <p class="text-lg"><span class="text-gray-400">Kelas:</span> <span class="font-semibold">{{ $mahasiswa->kelas->nama_kelas ?? '-' }}</span></p>
             <p class="text-lg"><span class="text-gray-400">No. HP:</span> <span class="font-semibold">{{ $mahasiswa->no_hp }}</span></p>
             <p class="text-lg">
                 <span class="text-gray-400">Aktif:</span>
